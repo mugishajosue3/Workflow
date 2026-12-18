@@ -1,0 +1,12 @@
+node_modules/
+
+# Playwright storageState (cookies/tokens) — local only, never commit
+.sessions/
+backend/.sessions/
+
+# Automation run artifacts (failure screenshots, traces)
+uploads/
+backend/uploads/
+# Automation stability probe output (baseline copied into AUTOMATION_STABILITY_ROADMAP.md)
+reports/
+.env*

@@ -1,0 +1,18 @@
+{
+  "unitPatterns": [
+    "^backend/",
+    "^frontendnext/lib/",
+    "^tests/helpers/",
+    "^tests/unit/"
+  ],
+  "integrationPatterns": [
+    "^backend/",
+    "^tests/helpers/",
+    "^tests/integration/"
+  ],
+  "e2ePatterns": [
+    "^backend/",
+    "^frontendnext/",
+    "^tests/e2e/"
+  ]
+}

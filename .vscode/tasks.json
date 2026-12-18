@@ -1,0 +1,180 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "npm-lock-install",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install",
+				"--package-lock-only",
+				"--ignore-scripts",
+				"--no-audit",
+				"--no-fund"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "unit-tests",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:unit"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "report-package-dependency-counts",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const p=require('./package.json'); const d=Object.keys(p.dependencies||{}).length; const dev=Object.keys(p.devDependencies||{}).length; console.log(JSON.stringify({dependencyCount:d,devDependencyCount:dev,total:d+dev}));"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "npm package lock install",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"cd /d C:\\Users\\pc\\Test_Case_Management && npm.cmd install --package-lock-only --ignore-scripts --no-audit --no-fund --legacy-peer-deps"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "npm package lock install direct",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"install",
+				"--package-lock-only",
+				"--ignore-scripts",
+				"--no-audit",
+				"--no-fund",
+				"--legacy-peer-deps"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Report Node and npm versions and package metadata",
+			"type": "shell",
+			"command": "node --version && npm --version && npm pkg get name dependencies devDependencies",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Report Node npm package metadata",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node --version && npm --version && npm pkg get name dependencies devDependencies"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Run exact environment report",
+			"type": "shell",
+			"command": "C:\\Windows\\System32\\cmd.exe",
+			"args": [
+				"/d",
+				"/c",
+				"node --version && npm --version && npm pkg get name dependencies devDependencies"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check package dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"pkg",
+				"get",
+				"dependencies",
+				"devDependencies"
+			]
+		},
+		{
+			"label": "Verify package lock dependencies",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const fs=require('fs'); const p=JSON.parse(fs.readFileSync('package.json','utf8')); const l=JSON.parse(fs.readFileSync('package-lock.json','utf8')); const r=l.packages['']; const depNames=new Set([...Object.keys(p.dependencies||{}),...Object.keys(p.devDependencies||{})]); let mismatches=[]; for(const k of Object.keys(p.dependencies||{})) if(!r.dependencies||r.dependencies[k]!==p.dependencies[k]) mismatches.push('dependency '+k); for(const k of Object.keys(p.devDependencies||{})) if(!r.devDependencies||r.devDependencies[k]!==p.devDependencies[k]) mismatches.push('devDependency '+k); for(const k of Object.keys(r.dependencies||{})) if(!p.dependencies||p.dependencies[k]===undefined) mismatches.push('extra lock dependency '+k); for(const k of Object.keys(r.devDependencies||{})) if(!p.devDependencies||p.devDependencies[k]===undefined) mismatches.push('extra lock devDependency '+k); console.log(JSON.stringify({dependencyCount:Object.keys(p.dependencies||{}).length,devDependencyCount:Object.keys(p.devDependencies||{}).length,totalDependencyCount:Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length,lockConsistent:mismatches.length===0,mismatches},null,2));"
+			]
+		},
+		{
+			"label": "Verify dependency counts and lock",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"\"const fs=require(\\\\\"fs\\\\\"); const p=JSON.parse(fs.readFileSync(\\\\\"package.json\\\\\",\\\\\"utf8\\\\\")); const l=JSON.parse(fs.readFileSync(\\\\\"package-lock.json\\\\\",\\\\\"utf8\\\\\")); const r=l.packages[\\\\\"\\\\\"]; const mc=[]; for(const k of Object.keys(p.dependencies||{})) if(!r.dependencies||r.dependencies[k]!==p.dependencies[k]) mc.push(`dependency ${k}`); for(const k of Object.keys(p.devDependencies||{})) if(!r.devDependencies||r.devDependencies[k]!==p.devDependencies[k]) mc.push(`devDependency ${k}`); for(const k of Object.keys(r.dependencies||{})) if(!p.dependencies||p.dependencies[k]===undefined) mc.push(`extra lock dependency ${k}`); for(const k of Object.keys(r.devDependencies||{})) if(!p.devDependencies||p.devDependencies[k]===undefined) mc.push(`extra lock devDependency ${k}`); console.log(JSON.stringify({dependencyCount:Object.keys(p.dependencies||{}).length,devDependencyCount:Object.keys(p.devDependencies||{}).length,totalDependencyCount:Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length,lockConsistent:mc.length===0,mismatches:mc},null,2));\""
+			]
+		},
+		{
+			"label": "Count package dependencies",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"-e",
+				"const p=require(process.cwd()+\"/package.json\");const l=require(process.cwd()+\"/package-lock.json\");const r=l.packages[\"\"];let mc=[];for(const k of Object.keys(p.dependencies||{}))if(!r.dependencies||r.dependencies[k]!==p.dependencies[k])mc.push(k);for(const k of Object.keys(p.devDependencies||{}))if(!r.devDependencies||r.devDependencies[k]!==p.devDependencies[k])mc.push(k);console.log(JSON.stringify({dependencyCount:Object.keys(p.dependencies||{}).length,devDependencyCount:Object.keys(p.devDependencies||{}).length,totalDependencyCount:Object.keys(p.dependencies||{}).length+Object.keys(p.devDependencies||{}).length,lockConsistent:mc.length===0,mismatches:mc}))"
+			]
+		},
+		{
+			"label": "Regenerate npm lockfile",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install",
+				"--package-lock-only",
+				"--ignore-scripts"
+			],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run change-selection unit test",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--require",
+				"./tests/helpers/module-paths.cjs",
+				"--test",
+				"--test-skip-pattern=live",
+				"./tests/unit/ci-change-selection.test.js"
+			],
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "Verify shortened change mapper",
+			"type": "shell",
+			"command": "node",
+			"args": [
+				"--require",
+				"./tests/helpers/module-paths.cjs",
+				"--test",
+				"--test-skip-pattern=live",
+				"./tests/unit/ci-change-selection.test.js"
+			],
+			"isBackground": false,
+			"group": "test"
+		}
+	]
+}

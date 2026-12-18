@@ -1,0 +1,800 @@
+@import "tailwindcss";
+
+/* Class toggle on <html> (see ThemeProvider / ThemeScript). Must stay right after @import. */
+@custom-variant dark (&:where([class~=dark], [class~=dark] *));
+
+html {
+  font-size: 17.5px;
+}
+
+:root {
+  --background: #e7edf4;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --surface-3: #e4e4e7;
+  --line: rgba(0, 0, 0, 0.06);
+  --accent: #18181b;
+  --accent-2: #27272a;
+  --muted: #71717a;
+  --app-bg: #e7edf4;
+  --text-primary: #18181b;
+  --text-secondary: #3f3f46;
+  --text-muted: #71717a;
+  --color-success: #047857;
+  --color-warning: #b45309;
+  --color-danger: #be123c;
+  --color-info: #4338ca;
+  --color-violet: #6d28d9;
+  --color-sky: #0369a1;
+  color-scheme: light;
+}
+
+html.dark,
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --surface: #18181b;
+  --surface-2: #27272a;
+  --surface-3: #3f3f46;
+  --line: rgba(255, 255, 255, 0.1);
+  --accent: #fafafa;
+  --accent-2: #e4e4e7;
+  --muted: #a1a1aa;
+  --app-bg: #09090b;
+  --text-primary: #fafafa;
+  --text-secondary: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #fb7185;
+  --color-info: #a5b4fc;
+  --color-violet: #c4b5fd;
+  --color-sky: #7dd3fc;
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Brand */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  /* Surface — follow CSS vars for light/dark */
+  --color-app-bg: var(--app-bg);
+  --color-surface: var(--surface);
+  /* Fonts */
+  --font-sans: var(--font-heading);
+  --font-mono: var(--font-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, "Inter", "Segoe UI", sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* ── Shared button variants (used in Jira modal) ── */
+.workspace-secondary,
+.workspace-primary,
+.workspace-danger {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 0.72rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workspace-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--line);
+  color: inherit;
+}
+
+.workspace-primary {
+  background: linear-gradient(135deg, #1e3a8a, #0f172a);
+  color: #fff;
+}
+
+.workspace-danger {
+  background: linear-gradient(135deg, #be123c, #9f1239);
+  color: #fff;
+}
+
+/* ── workspace-form (used in Jira modal) ── */
+.workspace-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+}
+
+.workspace-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.workspace-form span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.workspace-form input,
+.workspace-form textarea,
+.workspace-form select {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  background: #fff;
+}
+
+.workspace-form input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.workspace-form__grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.workspace-form__grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.workspace-inline-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.workspace-inline-actions--right {
+  justify-content: flex-end;
+}
+
+.workspace-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.workspace-note {
+  grid-column: 1 / -1;
+  padding: 0 0.25rem 0.25rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.workspace-note strong {
+  color: var(--foreground);
+}
+
+/* ── Toast ── */
+.tcm-toast {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: min(420px, calc(100vw - 2rem));
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(15, 118, 110, 0.24);
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.98), rgba(8, 145, 178, 0.96));
+  color: #f8fafc;
+  box-shadow: 0 18px 40px rgba(2, 44, 48, 0.28);
+  animation: tcm-toast-in 180ms ease-out;
+}
+
+.tcm-toast--success {
+  border-color: rgba(34, 197, 94, 0.32);
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.98), rgba(21, 128, 61, 0.96));
+}
+
+.tcm-toast--error {
+  border-color: rgba(248, 113, 113, 0.34);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.98), rgba(153, 27, 27, 0.96));
+}
+
+.tcm-toast__close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  margin-top: -0.1rem;
+}
+
+/* ── Confirm modal ── */
+.tcm-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.tcm-confirm-modal {
+  width: min(440px, calc(100vw - 2rem));
+  border-radius: 20px;
+  border: 1px solid rgba(216, 205, 182, 0.95);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.24);
+  padding: 1.1rem 1.1rem 1rem;
+}
+
+.tcm-confirm-modal h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+}
+
+.tcm-confirm-modal p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+/* ── Jira Bug Modal ── */
+.jira-bug-modal {
+  width: min(1120px, calc(100vw - 2rem));
+  max-height: calc(100vh - 1.5rem);
+  overflow: auto;
+  border-radius: 26px;
+  border: 1px solid rgba(148, 163, 184, 0.5);
+  background: rgba(255, 255, 255, 0.995);
+  box-shadow: 0 40px 100px rgba(15, 23, 42, 0.34);
+  padding: 1.15rem;
+}
+
+.jira-bug-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.jira-bug-modal__titleblock h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.jira-bug-modal__titleblock p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  max-width: 56ch;
+}
+
+.jira-bug-modal__header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.jira-bug-modal__header p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.jira-bug-modal__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.jira-bug-modal__summary div {
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+  background: linear-gradient(180deg, #fbfcfe 0%, #f6f8fb 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.jira-bug-modal__summary span,
+.jira-bug-modal__assignee-head span {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.jira-bug-modal__summary strong,
+.jira-bug-modal__assignee-head strong {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+.jira-bug-modal__form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.jira-bug-modal__assignee {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.jira-bug-modal__assignee-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.jira-bug-modal__section {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 18px;
+  padding: 0.9rem;
+  background: rgba(248, 250, 252, 0.88);
+}
+
+.jira-bug-modal__section--wide {
+  background: linear-gradient(
+    180deg,
+    rgba(251, 252, 254, 0.96) 0%,
+    rgba(245, 247, 250, 0.96) 100%
+  );
+}
+
+.jira-bug-modal__section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.jira-bug-modal__section-head h4 {
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+}
+
+.jira-bug-modal__section-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.jira-bug-modal__section-head > div > span {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.jira-bug-modal__body {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.jira-bug-modal__alert {
+  margin-bottom: 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  background: linear-gradient(
+    180deg,
+    rgba(254, 242, 242, 0.98),
+    rgba(255, 237, 237, 0.98)
+  );
+  color: #991b1b;
+  padding: 0.8rem 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.jira-bug-modal__assignee-head input {
+  width: min(320px, 100%);
+}
+
+.jira-bug-modal__assignee-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.65rem;
+  max-height: 260px;
+  overflow: auto;
+  padding-right: 0.15rem;
+}
+
+.jira-bug-modal__assignee-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 0.7rem 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jira-bug-modal__assignee-item.is-selected {
+  border-color: rgba(15, 23, 42, 0.35);
+  background: #f3f6fb;
+}
+
+.jira-bug-modal__assignee-item strong {
+  font-size: 0.92rem;
+}
+
+.jira-bug-modal__assignee-item span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.jira-bug-modal__footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.24);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78),
+    rgba(255, 255, 255, 0.98)
+  );
+  backdrop-filter: blur(8px);
+}
+
+.jira-bug-modal__footer-note {
+  margin-bottom: 0.65rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* workspace-form overrides inside Jira modal */
+.jira-bug-modal .workspace-form label span {
+  color: #334155;
+}
+
+.jira-bug-modal .workspace-form input,
+.jira-bug-modal .workspace-form select,
+.jira-bug-modal .workspace-form textarea {
+  border-color: rgba(148, 163, 184, 0.38);
+  background: #fff;
+  box-shadow: none;
+}
+
+.jira-bug-modal .workspace-form input:focus,
+.jira-bug-modal .workspace-form select:focus,
+.jira-bug-modal .workspace-form textarea:focus {
+  border-color: rgba(15, 23, 42, 0.36);
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+html.dark .workspace-form input,
+html.dark .workspace-form textarea,
+html.dark .workspace-form select,
+html.dark .workspace-pill,
+html.dark .tcm-confirm-modal,
+html.dark .jira-bug-modal {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--foreground);
+}
+
+html.dark .tcm-confirm-modal {
+  background: rgba(24, 24, 27, 0.98);
+}
+
+html.dark .jira-bug-modal {
+  background: rgba(24, 24, 27, 0.98);
+}
+
+/* ── Global theme: light = dark text, dark = light text, accents pop ── */
+
+/* Light surfaces → near-black primary text */
+:root:not(.dark) .text-slate-900,
+:root:not(.dark) .text-slate-800,
+:root:not(.dark) .text-zinc-900,
+:root:not(.dark) .text-zinc-800 {
+  color: var(--text-primary);
+}
+
+:root:not(.dark) .text-slate-700,
+:root:not(.dark) .text-slate-600,
+:root:not(.dark) .text-zinc-700,
+:root:not(.dark) .text-zinc-600 {
+  color: var(--text-secondary);
+}
+
+:root:not(.dark) .text-slate-500,
+:root:not(.dark) .text-slate-400,
+:root:not(.dark) .text-zinc-500,
+:root:not(.dark) .text-zinc-400 {
+  color: var(--text-muted);
+}
+
+/* Dark surfaces */
+html.dark .bg-white,
+html.dark .bg-white\/80,
+html.dark .bg-white\/70,
+html.dark [class*="bg-white/"] {
+  background-color: var(--surface) !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/70 {
+  background-color: var(--surface-2) !important;
+}
+
+html.dark .bg-zinc-50,
+html.dark .bg-zinc-50\/90,
+html.dark [class*="bg-zinc-50/"] {
+  background-color: var(--app-bg) !important;
+}
+
+html.dark .bg-zinc-100,
+html.dark .bg-zinc-800,
+html.dark .bg-zinc-800\/60,
+html.dark [class*="bg-zinc-800/"] {
+  background-color: var(--surface-3) !important;
+}
+
+html.dark .border-zinc-200,
+html.dark .border-zinc-200\/80,
+html.dark .border-zinc-800,
+html.dark [class*="border-zinc-200/"] {
+  border-color: var(--line) !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/70,
+html.dark .bg-slate-200\/50,
+html.dark .bg-slate-200\/40 {
+  background-color: var(--surface-3) !important;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300,
+html.dark .border-white,
+html.dark .border-white\/70,
+html.dark [class*="border-white/"] {
+  border-color: var(--line) !important;
+}
+
+html.dark .border-indigo-100 {
+  border-color: rgba(129, 140, 248, 0.22) !important;
+}
+
+html.dark [class*="from-indigo-50"][class*="bg-gradient"] {
+  background-image: linear-gradient(
+    to right,
+    rgba(49, 46, 129, 0.42),
+    rgba(12, 74, 110, 0.28),
+    var(--surface)
+  ) !important;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-zinc-900,
+html.dark .text-zinc-800,
+html.dark .font-semibold.text-slate-900,
+html.dark strong.text-slate-900 {
+  color: var(--text-primary) !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-zinc-700,
+html.dark .text-zinc-600 {
+  color: var(--text-secondary) !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-zinc-500,
+html.dark .text-zinc-400 {
+  color: var(--text-muted) !important;
+}
+
+html.dark .placeholder\:text-slate-400::placeholder,
+html.dark .placeholder\:text-zinc-400::placeholder {
+  color: var(--text-muted) !important;
+}
+
+/* Semantic accent text — brighter in dark */
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: var(--color-success) !important;
+}
+
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-600 {
+  color: var(--color-warning) !important;
+}
+
+html.dark .text-rose-700,
+html.dark .text-rose-600 {
+  color: var(--color-danger) !important;
+}
+
+html.dark .text-violet-700,
+html.dark .text-violet-600 {
+  color: var(--color-violet) !important;
+}
+
+html.dark .text-indigo-700,
+html.dark .text-indigo-600 {
+  color: var(--color-info) !important;
+}
+
+html.dark .text-indigo-800,
+html.dark .hover\:text-indigo-800:hover {
+  color: #c7d2fe !important;
+}
+
+html.dark .text-sky-700,
+html.dark .text-blue-800,
+html.dark .text-blue-600 {
+  color: var(--color-sky) !important;
+}
+
+:root:not(.dark) .text-emerald-700,
+:root:not(.dark) .text-emerald-600 {
+  color: var(--color-success);
+}
+
+:root:not(.dark) .text-amber-700,
+:root:not(.dark) .text-amber-800 {
+  color: var(--color-warning);
+}
+
+:root:not(.dark) .text-rose-700,
+:root:not(.dark) .text-rose-600 {
+  color: var(--color-danger);
+}
+
+:root:not(.dark) .text-violet-700 {
+  color: var(--color-violet);
+}
+
+:root:not(.dark) .text-indigo-700,
+:root:not(.dark) .text-indigo-600 {
+  color: var(--color-info);
+}
+
+html.dark .shadow-sm,
+html.dark .shadow-md {
+  --tw-shadow-color: rgba(0, 0, 0, 0.35);
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: var(--surface-2) !important;
+}
+
+html.dark .hover\:bg-slate-50\/70:hover {
+  background-color: rgba(39, 39, 42, 0.72) !important;
+}
+
+html.dark thead.bg-slate-50,
+html.dark .sticky.top-0.bg-slate-50 {
+  background-color: var(--surface-2) !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/60 {
+  background-color: rgba(49, 46, 129, 0.32) !important;
+}
+
+html.dark .ring-slate-200\/60 {
+  --tw-ring-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.32) !important;
+}
+
+html.dark .bg-rose-50 {
+  background-color: rgba(136, 19, 55, 0.32) !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.32) !important;
+}
+
+html.dark .bg-sky-50 {
+  background-color: rgba(12, 74, 110, 0.32) !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(76, 29, 149, 0.32) !important;
+}
+
+html.dark .bg-blue-50 {
+  background-color: rgba(30, 58, 138, 0.32) !important;
+}
+
+html.dark .bg-indigo-50.text-indigo-700,
+html.dark .rounded-full.bg-indigo-50 {
+  color: var(--color-info) !important;
+}
+
+html.dark .border-amber-200,
+html.dark .border-rose-200,
+html.dark .border-emerald-200,
+html.dark .border-blue-200,
+html.dark .border-indigo-200 {
+  border-color: var(--line) !important;
+}
+
+html.dark .rounded-2xl.border.border-amber-200.bg-amber-50,
+html.dark .bg-amber-50.px-4 {
+  background-color: rgba(120, 53, 15, 0.28) !important;
+  color: var(--color-warning) !important;
+}
+
+html.dark .border-slate-200.bg-white.text-slate-700,
+html.dark button.border-slate-200.bg-white {
+  background-color: var(--surface-2) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--line) !important;
+}
+
+html.dark .bg-indigo-600.text-white {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+html.dark select,
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea {
+  color: var(--text-primary);
+}
+
+@keyframes tcm-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "TCM Smart Recording",
+  "version": "0.1.5",
+  "description": "Record browser actions as draft automation steps for Test Case Management.",
+  "permissions": ["storage", "cookies", "tabs", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "TCM Smart Recording — mở/đóng bảng điều khiển"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content/content-bridge.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
