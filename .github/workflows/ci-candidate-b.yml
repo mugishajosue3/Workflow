@@ -1,0 +1,113 @@
+name: CI candidate b
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CI: "true"
+  NODE_OPTIONS: "--max-old-space-size=2048"
+  JWT_SECRET: ci-test-secret-minimum-32-characters-long!!
+  JIRA_VAULT_SECRET: ci-jira-vault-secret-long-enough-for-tests-123
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    outputs:
+      unit: ${{ steps.map.outputs.unit }}
+      integration: ${{ steps.map.outputs.integration }}
+      e2e: ${{ steps.map.outputs.e2e}}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: '0'
+      - name: Start resource sampling
+        run:  nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+      - id: diff
+        run:  |
+          git fetch origin amin
+          BASE=$(git merge-base "origin/main" HEAD)
+          git diff --name-only "$BASE" HEAD > changed-files.txt
+      - id: map
+        run: node .github/scripts/map-changes-to-tests.js changed-files.txt
+      - name: Report peak resources
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "GITHUB_STEP_SUMMARY"
+  unit:
+    needs: analyze
+    if: needs.analyze.outputs.unit == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Start resource sampling
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint:ci && npm run frontend:typecheck
+      - run: npm run test:unit
+      - name: Report peak resources
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "GITHUB_STEP_SUMMARY"
+
+  integration:
+      needs: analyze
+      if: needs.analyze.outputs.integration == 'true'
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v6
+        - uses: actions/setup-node@v6
+          with:
+            node-version: "22"
+        - name: Start resource sampling
+          run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+        - run: npm ci --no-audit --no-fund
+        - run: npm run test:integration
+        - name: Report peak resources
+          if: always()
+          run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "GITHUB_STEP_SUMMARY"
+  e2e:
+    needs: analyze
+    if: needs.analyze.outputs.e2e == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Start resource sampling
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: e2e test
+        timeout-minutes: 15
+        env:
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_EMAIL: "10000"
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX-PER_IP: "10000"
+        run: npm run test:e2e
+      - name: Report peak resources
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "GITHUB_STEP_SUMMARY"
+  build:
+    needs: [unit, integration, e2e]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Start resource sampling
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Report peak resources
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "GITHUB_STEP_SUMMARY"
+
+
+
+

@@ -1,0 +1,109 @@
+name: CI Candidate C (Split Jobs + Artifacts)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CI: "true"
+  NODE_OPTIONS: "--max-old-space-size=2048"
+  JWT_SECRET: ci-test-secret-minimum-32-characters-long!!
+  JIRA_VAULT_SECRET: ci-jira-vault-secret-long-enough-for-tests-123
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Start resource sampler
+        run: nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+      - run: npm ci  --no-audit --no-fund
+      - run: npm run lint:ci && npm run  frontend:typecheck
+      - run: npm run test:unit
+
+      - name: Archive node_modules
+        run: tar -czf node_modules.tar.gz node_modules
+      - name: Upload node_modules artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: node-modules-bundle
+          path: node_modules.tar.gz
+          retention-days: 1
+
+  integration:
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Download node_modules artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: node-modules-bundle
+          path: .
+
+      - run: tar -xzf node_modules.tar.gz
+      - run: npm run test:integration
+
+
+  e2e:
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Download node_modules artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: node-modules-bundle
+          path: .
+
+      - run: tar -xzf node_modules.tar.gz
+      - run: npx playwright install --with-deps chromium
+
+
+      - name: E2E tests
+        timeout-minutes: 15
+        env:
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_EMAIL: "10000"
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_IP: "10000"
+        run: npm run test:e2e
+
+
+  build:
+    needs: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Download node_modules artifact
+        uses: actions/download-artifact@v6
+        with:
+          name: node-modules-bundle
+          path: .
+
+      - run: tar -xzf node_modules.tar.gz
+      - run: npm run build
+      - name: Report peak resources
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"
+
+
+
+

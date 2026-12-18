@@ -1,4 +1,4 @@
-name: CI
+name: CI candidate a
 
 on:
   workflow_dispatch:
@@ -39,7 +39,7 @@ jobs:
       - name: Mark unit stage start
         run: wc -l < /tmp/res.csv > /tmp/unit-stage-start
       - name: Unit tests
-        run: npm run test:unit -- --maxWorkers=3 --logHeapUsage
+        run: npm run test:unit --maxWorkers=3 --logHeapUsage
       - name: Report unit stage peak resources
         if: always()
         run: |
