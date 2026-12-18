@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  CI: "true"
+  NODE_OPTIONS: "--max-old-space-size=2048"
+  JWT_SECRET: ci-test-secret-minimum-32-characters-long!!
+  JIRA_VAULT_SECRET: ci-jira-vault-secret-long-enough-for-tests-123
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Runner facts
+        run: nproc; free -m; df -h /; node -v; npm -v
+      - name: Start resource sampling
+        run:  nohup bash scripts/sample-resources.sh /tmp/res.csv >/dev/null 2>&1 &
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint:ci
+      - run: npm run frontend:typecheck
+      - name: Mark unit stage start
+        run: wc -l < /tmp/res.csv > /tmp/unit-stage-start
+      - name: Unit tests
+        run: npm run test:unit  -- --maxWorkers=3 --logHeapUsage
+      - name: Report unit stage peak resources
+        if: always()
+        run: |
+          start=$(cat /tmp/unit-stage-start)
+          tail -n +"$((start + 1))" /tmp/res.csv > /tmp/unit-stage-res.csv
+          bash scripts/report-peaks.sh /tmp/unit-stage-res.csv |
+            sed 's/^/unit_/' |
+            tee -a "$GITHUB_STEP_SUMMARY"
+      - run: npm run test:integration
+      - run: npx playwright install --with-deps chromium
+      - name: E2E tests
+        timeout-minutes: 15
+        env:
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_EMAIL: "10000"
+          AUTH_LOGIN_ATTEMPT_LIMIT_MAX_PER_IP: "10000"
+        run: npm run test:e2e
+      - run: npm run build
+
+      - name: Report peak resources
+        if: always()
+        run: bash scripts/report-peaks.sh /tmp/res.csv | tee -a "$GITHUB_STEP_SUMMARY"
